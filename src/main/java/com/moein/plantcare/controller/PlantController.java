@@ -50,4 +50,7 @@ public class PlantController {
 		plantView.showAllPlants(plantRepository.findAll());
 	}
 
+	public void updatePlant(Plant plant) {
+	}
+
 }

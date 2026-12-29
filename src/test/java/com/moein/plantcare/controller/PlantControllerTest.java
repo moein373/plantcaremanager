@@ -122,4 +122,16 @@ public class PlantControllerTest {
 		verifyNoMoreInteractions(ignoreStubs(plantRepository, plantView));
 	}
 
+	@Test
+	public void testUpdatePlantWhenPlantExists() {
+		Plant existingPlant = new Plant("1", "rose", "kitchen", 3, LocalDate.of(2026, 12, 20));
+		Plant updatedPlant = new Plant("1", "cactus", "balcony", 7, LocalDate.of(2026, 12, 22));
+		when(plantRepository.findById("1")).thenReturn(existingPlant);
+		plantController.updatePlant(updatedPlant);
+		InOrder inOrder = inOrder(plantRepository, plantView);
+		inOrder.verify(plantRepository).save(updatedPlant);
+		inOrder.verify(plantView).plantUpdated(updatedPlant);
+		verifyNoMoreInteractions(ignoreStubs(plantRepository, plantView));
+	}
+
 }
