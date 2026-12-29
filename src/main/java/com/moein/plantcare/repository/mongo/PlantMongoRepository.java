@@ -12,6 +12,7 @@ import com.moein.plantcare.repository.PlantRepository;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.Filters;
 
 public class PlantMongoRepository implements PlantRepository {
 
@@ -38,6 +39,10 @@ public class PlantMongoRepository implements PlantRepository {
 
 	@Override
 	public Plant findById(String id) {
+		Document document = plantCollection.find(Filters.eq("id", id)).first();
+		if (document != null) {
+			return fromDocumentToPlant(document);
+		}
 		return null;
 	}
 
