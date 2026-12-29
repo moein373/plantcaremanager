@@ -13,6 +13,8 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.IndexOptions;
+import com.mongodb.client.model.Indexes;
 import com.mongodb.client.model.ReplaceOptions;
 
 public class PlantMongoRepository implements PlantRepository {
@@ -25,6 +27,7 @@ public class PlantMongoRepository implements PlantRepository {
 	public PlantMongoRepository(MongoClient mongoClient, String databaseName, String collectionName) {
 		MongoDatabase database = mongoClient.getDatabase(databaseName);
 		plantCollection = database.getCollection(collectionName);
+		plantCollection.createIndex(Indexes.ascending("id"), new IndexOptions().unique(true));
 	}
 
 	@Override
