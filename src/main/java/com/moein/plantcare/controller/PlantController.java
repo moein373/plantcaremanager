@@ -51,6 +51,10 @@ public class PlantController {
 	}
 
 	public void updatePlant(Plant plant) {
+		if (plantRepository.findById(plant.getId()) == null) {
+			plantView.showError("No existing plant with id " + plant.getId(), plant);
+			return;
+		}
 		plantRepository.save(plant);
 		plantView.plantUpdated(plant);
 	}
