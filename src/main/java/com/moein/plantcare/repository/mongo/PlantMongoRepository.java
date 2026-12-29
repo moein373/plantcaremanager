@@ -1,13 +1,17 @@
 package com.moein.plantcare.repository.mongo;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
+
+import org.bson.Document;
 
 import com.moein.plantcare.model.Plant;
 import com.moein.plantcare.repository.PlantRepository;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
-import org.bson.Document;
 
 public class PlantMongoRepository implements PlantRepository {
 
@@ -23,7 +27,13 @@ public class PlantMongoRepository implements PlantRepository {
 
 	@Override
 	public List<Plant> findAll() {
-		return null;
+		return StreamSupport.stream(plantCollection.find().spliterator(), false).map(this::fromDocumentToPlant)
+				.collect(Collectors.toList());
+	}
+
+	private Plant fromDocumentToPlant(Document document) {
+		return new Plant("" + document.get("id"), "" + document.get("name"), "" + document.get("location"),
+				document.getInteger("wateringIntervalDays"), LocalDate.parse("" + document.get("lastWateredDate")));
 	}
 
 	@Override
