@@ -59,6 +59,7 @@ public class PlantMongoRepository implements PlantRepository {
 
 	@Override
 	public void delete(String id) {
+		plantCollection.deleteOne(Filters.eq("id", id));
 	}
 
 }
