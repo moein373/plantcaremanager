@@ -28,4 +28,7 @@ public class PlantController {
 		plantView.plantAdded(plant);
 	}
 
+	public void deletePlant(Plant plant) {
+	}
+
 }
