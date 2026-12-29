@@ -13,6 +13,7 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.ReplaceOptions;
 
 public class PlantMongoRepository implements PlantRepository {
 
@@ -48,9 +49,12 @@ public class PlantMongoRepository implements PlantRepository {
 
 	@Override
 	public void save(Plant plant) {
-		plantCollection.insertOne(new Document().append("id", plant.getId()).append("name", plant.getName())
-				.append("location", plant.getLocation()).append("wateringIntervalDays", plant.getWateringIntervalDays())
-				.append("lastWateredDate", plant.getLastWateredDate().toString()));
+		plantCollection.replaceOne(Filters.eq("id", plant.getId()),
+				new Document().append("id", plant.getId()).append("name", plant.getName())
+						.append("location", plant.getLocation())
+						.append("wateringIntervalDays", plant.getWateringIntervalDays()).append("lastWateredDate",
+								plant.getLastWateredDate().toString()),
+				new ReplaceOptions().upsert(true));
 	}
 
 	@Override
