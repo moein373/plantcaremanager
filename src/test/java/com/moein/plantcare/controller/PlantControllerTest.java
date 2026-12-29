@@ -1,6 +1,7 @@
 package com.moein.plantcare.controller;
 
 import static java.util.Arrays.asList;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.ignoreStubs;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verify;
@@ -93,6 +94,22 @@ public class PlantControllerTest {
 		when(plantRepository.findById("1")).thenReturn(null);
 		plantController.deletePlant(plant);
 		verify(plantView).showError("No existing plant with id 1", plant);
+		verifyNoMoreInteractions(ignoreStubs(plantRepository, plantView));
+	}
+
+	@Test
+	public void testWaterPlantWhenPlantExists() {
+		Plant stalePlant = new Plant("1", "rose", "kitchen", 3, LocalDate.of(2026, 12, 20));
+		Plant existingPlant = new Plant("1", "cactus", "balcony", 7, LocalDate.of(2026, 12, 21));
+		when(plantRepository.findById("1")).thenReturn(existingPlant);
+		when(plantRepository.findAll()).thenReturn(asList(existingPlant));
+		plantController.waterPlant(stalePlant);
+		assertThat(existingPlant.getName()).isEqualTo("cactus");
+		assertThat(existingPlant.getLocation()).isEqualTo("balcony");
+		assertThat(existingPlant.getLastWateredDate()).isEqualTo(LocalDate.now());
+		InOrder inOrder = inOrder(plantRepository, plantView);
+		inOrder.verify(plantRepository).save(existingPlant);
+		inOrder.verify(plantView).showAllPlants(asList(existingPlant));
 		verifyNoMoreInteractions(ignoreStubs(plantRepository, plantView));
 	}
 
