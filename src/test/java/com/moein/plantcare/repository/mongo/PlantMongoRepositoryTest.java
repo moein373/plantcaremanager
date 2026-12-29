@@ -101,6 +101,15 @@ public class PlantMongoRepositoryTest {
 				.containsExactly(new Plant("1", "cactus", "balcony", 7, LocalDate.of(2026, 12, 22)));
 	}
 
+	@Test
+	public void testDelete() {
+		addTestPlantToDatabase("1", "rose", "kitchen", 3, "2026-12-20");
+		addTestPlantToDatabase("2", "cactus", "balcony", 7, "2026-12-21");
+		plantRepository.delete("1");
+		assertThat(readAllPlantsFromDatabase())
+				.containsExactly(new Plant("2", "cactus", "balcony", 7, LocalDate.of(2026, 12, 21)));
+	}
+
 	private void addTestPlantToDatabase(String id, String name, String location, int wateringIntervalDays,
 			String lastWateredDate) {
 		plantCollection.insertOne(new Document().append("id", id).append("name", name).append("location", location)
