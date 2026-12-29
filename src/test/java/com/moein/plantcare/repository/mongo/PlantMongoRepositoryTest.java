@@ -3,13 +3,16 @@ package com.moein.plantcare.repository.mongo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.InetSocketAddress;
+import java.time.LocalDate;
 
+import org.bson.Document;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import com.moein.plantcare.model.Plant;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
@@ -25,7 +28,7 @@ public class PlantMongoRepositoryTest {
 
 	private MongoClient mongoClient;
 	private PlantMongoRepository plantRepository;
-	private MongoCollection<org.bson.Document> plantCollection;
+	private MongoCollection<Document> plantCollection;
 
 	@BeforeClass
 	public static void setupServer() {
@@ -56,6 +59,21 @@ public class PlantMongoRepositoryTest {
 	@Test
 	public void testFindAllWhenDatabaseIsEmpty() {
 		assertThat(plantRepository.findAll()).isEmpty();
+	}
+
+	@Test
+	public void testFindAllWhenDatabaseIsNotEmpty() {
+		addTestPlantToDatabase("1", "rose", "kitchen", 3, "2026-12-20");
+		addTestPlantToDatabase("2", "cactus", "balcony", 7, "2026-12-21");
+		assertThat(plantRepository.findAll()).containsExactly(
+				new Plant("1", "rose", "kitchen", 3, LocalDate.of(2026, 12, 20)),
+				new Plant("2", "cactus", "balcony", 7, LocalDate.of(2026, 12, 21)));
+	}
+
+	private void addTestPlantToDatabase(String id, String name, String location, int wateringIntervalDays,
+			String lastWateredDate) {
+		plantCollection.insertOne(new Document().append("id", id).append("name", name).append("location", location)
+				.append("wateringIntervalDays", wateringIntervalDays).append("lastWateredDate", lastWateredDate));
 	}
 
 }
