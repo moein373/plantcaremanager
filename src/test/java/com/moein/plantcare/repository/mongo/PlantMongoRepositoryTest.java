@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.InetSocketAddress;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import org.bson.Document;
 import org.junit.After;
@@ -83,10 +86,24 @@ public class PlantMongoRepositoryTest {
 				.isEqualTo(new Plant("2", "cactus", "balcony", 7, LocalDate.of(2026, 12, 21)));
 	}
 
+	@Test
+	public void testSave() {
+		plantRepository.save(new Plant("1", "rose", "kitchen", 3, LocalDate.of(2026, 12, 20)));
+		assertThat(readAllPlantsFromDatabase())
+				.containsExactly(new Plant("1", "rose", "kitchen", 3, LocalDate.of(2026, 12, 20)));
+	}
+
 	private void addTestPlantToDatabase(String id, String name, String location, int wateringIntervalDays,
 			String lastWateredDate) {
 		plantCollection.insertOne(new Document().append("id", id).append("name", name).append("location", location)
 				.append("wateringIntervalDays", wateringIntervalDays).append("lastWateredDate", lastWateredDate));
+	}
+
+	private List<Plant> readAllPlantsFromDatabase() {
+		return StreamSupport.stream(plantCollection.find().spliterator(), false)
+				.map(d -> new Plant("" + d.get("id"), "" + d.get("name"), "" + d.get("location"),
+						d.getInteger("wateringIntervalDays"), LocalDate.parse("" + d.get("lastWateredDate"))))
+				.collect(Collectors.toList());
 	}
 
 }
