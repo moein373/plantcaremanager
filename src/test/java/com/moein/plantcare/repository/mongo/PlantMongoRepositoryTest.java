@@ -70,6 +70,19 @@ public class PlantMongoRepositoryTest {
 				new Plant("2", "cactus", "balcony", 7, LocalDate.of(2026, 12, 21)));
 	}
 
+	@Test
+	public void testFindByIdNotFound() {
+		assertThat(plantRepository.findById("1")).isNull();
+	}
+
+	@Test
+	public void testFindByIdFound() {
+		addTestPlantToDatabase("1", "rose", "kitchen", 3, "2026-12-20");
+		addTestPlantToDatabase("2", "cactus", "balcony", 7, "2026-12-21");
+		assertThat(plantRepository.findById("2"))
+				.isEqualTo(new Plant("2", "cactus", "balcony", 7, LocalDate.of(2026, 12, 21)));
+	}
+
 	private void addTestPlantToDatabase(String id, String name, String location, int wateringIntervalDays,
 			String lastWateredDate) {
 		plantCollection.insertOne(new Document().append("id", id).append("name", name).append("location", location)
