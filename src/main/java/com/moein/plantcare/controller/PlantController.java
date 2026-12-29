@@ -19,6 +19,8 @@ public class PlantController {
 	}
 
 	public void newPlant(Plant plant) {
+		plantRepository.save(plant);
+		plantView.plantAdded(plant);
 	}
 
 }
