@@ -29,6 +29,8 @@ public class PlantController {
 	}
 
 	public void deletePlant(Plant plant) {
+		plantRepository.delete(plant.getId());
+		plantView.plantRemoved(plant);
 	}
 
 }
