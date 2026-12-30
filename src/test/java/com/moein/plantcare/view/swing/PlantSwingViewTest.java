@@ -14,7 +14,6 @@ import org.junit.runner.RunWith;
 public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 
 	private FrameFixture window;
-
 	private PlantSwingView plantSwingView;
 
 	@Override
@@ -46,6 +45,17 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Water Selected")).requireDisabled();
 		window.button(JButtonMatcher.withText("Update Selected")).requireDisabled();
 		window.label("errorMessageLabel").requireText(" ");
+	}
+
+	@Test
+	@GUITest
+	public void testWhenAllFieldsAreNonEmptyThenAddButtonShouldBeEnabled() {
+		window.textBox("idTextBox").enterText("1");
+		window.textBox("nameTextBox").enterText("test");
+		window.textBox("locationTextBox").enterText("kitchen");
+		window.textBox("wateringIntervalDaysTextBox").enterText("7");
+		window.textBox("lastWateredDateTextBox").enterText("2026-12-30");
+		window.button(JButtonMatcher.withText("Add")).requireEnabled();
 	}
 
 }
