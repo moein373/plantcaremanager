@@ -5,6 +5,8 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 import javax.swing.DefaultListModel;
@@ -207,10 +209,7 @@ public class PlantSwingView extends JFrame implements PlantView {
 		KeyAdapter btnAddEnabler = new KeyAdapter() {
 			@Override
 			public void keyReleased(KeyEvent e) {
-				btnAdd.setEnabled(!txtId.getText().trim().isEmpty() && !txtName.getText().trim().isEmpty()
-						&& !txtLocation.getText().trim().isEmpty()
-						&& !txtWateringIntervalDays.getText().trim().isEmpty()
-						&& !txtLastWateredDate.getText().trim().isEmpty() && isWateringIntervalDaysValid());
+				btnAdd.setEnabled(areFieldsValid());
 			}
 		};
 		txtId.addKeyListener(btnAddEnabler);
@@ -227,10 +226,26 @@ public class PlantSwingView extends JFrame implements PlantView {
 		});
 	}
 
+	private boolean areFieldsValid() {
+		return !txtId.getText().trim().isEmpty() && !txtName.getText().trim().isEmpty()
+				&& !txtLocation.getText().trim().isEmpty() && !txtWateringIntervalDays.getText().trim().isEmpty()
+				&& !txtLastWateredDate.getText().trim().isEmpty() && isWateringIntervalDaysValid()
+				&& isLastWateredDateValid();
+	}
+
 	private boolean isWateringIntervalDaysValid() {
 		try {
 			return Integer.parseInt(txtWateringIntervalDays.getText().trim()) > 0;
 		} catch (NumberFormatException e) {
+			return false;
+		}
+	}
+
+	private boolean isLastWateredDateValid() {
+		try {
+			LocalDate.parse(txtLastWateredDate.getText().trim());
+			return true;
+		} catch (DateTimeParseException e) {
 			return false;
 		}
 	}
