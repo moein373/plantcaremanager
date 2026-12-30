@@ -220,6 +220,10 @@ public class PlantSwingView extends JFrame implements PlantView {
 		txtLastWateredDate.addKeyListener(btnAddEnabler);
 	}
 
+	DefaultListModel<Plant> getListPlantsModel() {
+		return listPlantsModel;
+	}
+
 	@Override
 	public void showAllPlants(List<Plant> plants) {
 
