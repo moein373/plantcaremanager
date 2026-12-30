@@ -207,9 +207,10 @@ public class PlantSwingView extends JFrame implements PlantView {
 		KeyAdapter btnAddEnabler = new KeyAdapter() {
 			@Override
 			public void keyReleased(KeyEvent e) {
-				btnAdd.setEnabled(!txtId.getText().isEmpty() && !txtName.getText().isEmpty()
-						&& !txtLocation.getText().isEmpty() && !txtWateringIntervalDays.getText().isEmpty()
-						&& !txtLastWateredDate.getText().isEmpty());
+				btnAdd.setEnabled(!txtId.getText().trim().isEmpty() && !txtName.getText().trim().isEmpty()
+						&& !txtLocation.getText().trim().isEmpty()
+						&& !txtWateringIntervalDays.getText().trim().isEmpty()
+						&& !txtLastWateredDate.getText().trim().isEmpty());
 			}
 		};
 		txtId.addKeyListener(btnAddEnabler);
