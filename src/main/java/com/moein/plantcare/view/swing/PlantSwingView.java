@@ -210,7 +210,7 @@ public class PlantSwingView extends JFrame implements PlantView {
 				btnAdd.setEnabled(!txtId.getText().trim().isEmpty() && !txtName.getText().trim().isEmpty()
 						&& !txtLocation.getText().trim().isEmpty()
 						&& !txtWateringIntervalDays.getText().trim().isEmpty()
-						&& !txtLastWateredDate.getText().trim().isEmpty());
+						&& !txtLastWateredDate.getText().trim().isEmpty() && isWateringIntervalDaysValid());
 			}
 		};
 		txtId.addKeyListener(btnAddEnabler);
@@ -225,6 +225,15 @@ public class PlantSwingView extends JFrame implements PlantView {
 			btnWaterSelected.setEnabled(plantSelected);
 			btnUpdateSelected.setEnabled(plantSelected);
 		});
+	}
+
+	private boolean isWateringIntervalDaysValid() {
+		try {
+			Integer.parseInt(txtWateringIntervalDays.getText().trim());
+			return true;
+		} catch (NumberFormatException e) {
+			return false;
+		}
 	}
 
 	DefaultListModel<Plant> getListPlantsModel() {
