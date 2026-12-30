@@ -5,6 +5,7 @@ import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.core.matcher.JLabelMatcher;
 import org.assertj.swing.edt.GuiActionRunner;
 import org.assertj.swing.fixture.FrameFixture;
+import org.assertj.swing.fixture.JTextComponentFixture;
 import org.assertj.swing.junit.runner.GUITestRunner;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
 import org.junit.Test;
@@ -56,6 +57,25 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.textBox("wateringIntervalDaysTextBox").enterText("7");
 		window.textBox("lastWateredDateTextBox").enterText("2026-12-30");
 		window.button(JButtonMatcher.withText("Add")).requireEnabled();
+	}
+
+	@Test
+	@GUITest
+	public void testWhenAnyFieldIsBlankThenAddButtonShouldBeDisabled() {
+		JTextComponentFixture[] textBoxes = { window.textBox("idTextBox"), window.textBox("nameTextBox"),
+				window.textBox("locationTextBox"), window.textBox("wateringIntervalDaysTextBox"),
+				window.textBox("lastWateredDateTextBox") };
+		String[] values = { "1", "test", "kitchen", "7", "2026-12-30" };
+
+		for (int blankIndex = 0; blankIndex < textBoxes.length; blankIndex++) {
+			for (JTextComponentFixture textBox : textBoxes) {
+				textBox.setText("");
+			}
+			for (int i = 0; i < textBoxes.length; i++) {
+				textBoxes[i].enterText(i == blankIndex ? " " : values[i]);
+			}
+			window.button(JButtonMatcher.withText("Add")).requireDisabled();
+		}
 	}
 
 }
