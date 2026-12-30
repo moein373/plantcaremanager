@@ -1,15 +1,20 @@
 package com.moein.plantcare.view.swing;
 
+import java.time.LocalDate;
+
 import org.assertj.swing.annotation.GUITest;
 import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.core.matcher.JLabelMatcher;
 import org.assertj.swing.edt.GuiActionRunner;
 import org.assertj.swing.fixture.FrameFixture;
+import org.assertj.swing.fixture.JButtonFixture;
 import org.assertj.swing.fixture.JTextComponentFixture;
 import org.assertj.swing.junit.runner.GUITestRunner;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import com.moein.plantcare.model.Plant;
 
 @RunWith(GUITestRunner.class)
 public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
@@ -76,6 +81,24 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 			}
 			window.button(JButtonMatcher.withText("Add")).requireDisabled();
 		}
+	}
+
+	@Test
+	@GUITest
+	public void testSelectionButtonsShouldBeEnabledOnlyWhenAPlantIsSelected() {
+		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel()
+				.addElement(new Plant("1", "test", "kitchen", 7, LocalDate.of(2026, 12, 30))));
+		window.list("plantList").selectItem(0);
+		JButtonFixture deleteButton = window.button(JButtonMatcher.withText("Delete Selected"));
+		JButtonFixture waterButton = window.button(JButtonMatcher.withText("Water Selected"));
+		JButtonFixture updateButton = window.button(JButtonMatcher.withText("Update Selected"));
+		deleteButton.requireEnabled();
+		waterButton.requireEnabled();
+		updateButton.requireEnabled();
+		window.list("plantList").clearSelection();
+		deleteButton.requireDisabled();
+		waterButton.requireDisabled();
+		updateButton.requireDisabled();
 	}
 
 }
