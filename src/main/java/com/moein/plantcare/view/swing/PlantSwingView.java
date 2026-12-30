@@ -3,6 +3,8 @@ package com.moein.plantcare.view.swing;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.util.List;
 
 import javax.swing.DefaultListModel;
@@ -201,26 +203,45 @@ public class PlantSwingView extends JFrame implements PlantView {
 		gbc_lblErrorMessage.gridx = 0;
 		gbc_lblErrorMessage.gridy = 8;
 		contentPane.add(lblErrorMessage, gbc_lblErrorMessage);
+
+		KeyAdapter btnAddEnabler = new KeyAdapter() {
+			@Override
+			public void keyReleased(KeyEvent e) {
+				btnAdd.setEnabled(!txtId.getText().isEmpty() && !txtName.getText().isEmpty()
+						&& !txtLocation.getText().isEmpty() && !txtWateringIntervalDays.getText().isEmpty()
+						&& !txtLastWateredDate.getText().isEmpty());
+			}
+		};
+		txtId.addKeyListener(btnAddEnabler);
+		txtName.addKeyListener(btnAddEnabler);
+		txtLocation.addKeyListener(btnAddEnabler);
+		txtWateringIntervalDays.addKeyListener(btnAddEnabler);
+		txtLastWateredDate.addKeyListener(btnAddEnabler);
 	}
 
 	@Override
 	public void showAllPlants(List<Plant> plants) {
+
 	}
 
 	@Override
 	public void showError(String message, Plant plant) {
+
 	}
 
 	@Override
 	public void plantAdded(Plant plant) {
+
 	}
 
 	@Override
 	public void plantRemoved(Plant plant) {
+
 	}
 
 	@Override
 	public void plantUpdated(Plant plant) {
+
 	}
 
 }
