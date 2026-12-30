@@ -2,6 +2,8 @@ package com.moein.plantcare.view.swing;
 
 import java.time.LocalDate;
 
+import javax.swing.JButton;
+
 import org.assertj.swing.annotation.GUITest;
 import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.core.matcher.JLabelMatcher;
@@ -24,10 +26,7 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 
 	@Override
 	protected void onSetUp() {
-		GuiActionRunner.execute(() -> {
-			plantSwingView = new PlantSwingView();
-			return plantSwingView;
-		});
+		plantSwingView = GuiActionRunner.execute(() -> new PlantSwingView());
 		window = new FrameFixture(robot(), plantSwingView);
 		window.show();
 	}
@@ -147,5 +146,22 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 			window.textBox("lastWateredDateTextBox").enterText(invalidDate);
 			window.button(JButtonMatcher.withText("Add")).requireDisabled();
 		}
+	}
+
+	@Test
+	@GUITest
+	public void testSelectingPlantShouldFillTextFieldsAndDisableIdAndAddButton() {
+		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel()
+				.addElement(new Plant("1", "test", "kitchen", 7, LocalDate.of(2026, 12, 30))));
+		window.list("plantList").selectItem(0);
+		window.textBox("idTextBox").requireText("1").requireDisabled();
+		window.textBox("nameTextBox").requireText("test");
+		window.textBox("locationTextBox").requireText("kitchen");
+		window.textBox("wateringIntervalDaysTextBox").requireText("7");
+		window.textBox("lastWateredDateTextBox").requireText("2026-12-30");
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+		window.list("plantList").clearSelection();
+		window.textBox("idTextBox").requireEnabled();
+		window.button(JButtonMatcher.withText("Add")).requireEnabled();
 	}
 }
