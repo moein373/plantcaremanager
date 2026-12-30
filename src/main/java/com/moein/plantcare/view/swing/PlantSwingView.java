@@ -209,7 +209,7 @@ public class PlantSwingView extends JFrame implements PlantView {
 		KeyAdapter btnAddEnabler = new KeyAdapter() {
 			@Override
 			public void keyReleased(KeyEvent e) {
-				btnAdd.setEnabled(areFieldsValid());
+				btnAdd.setEnabled(listPlants.getSelectedIndex() == -1 && areFieldsValid());
 			}
 		};
 		txtId.addKeyListener(btnAddEnabler);
@@ -219,7 +219,17 @@ public class PlantSwingView extends JFrame implements PlantView {
 		txtLastWateredDate.addKeyListener(btnAddEnabler);
 
 		listPlants.addListSelectionListener(e -> {
-			boolean plantSelected = listPlants.getSelectedIndex() != -1;
+			Plant selectedPlant = listPlants.getSelectedValue();
+			boolean plantSelected = selectedPlant != null;
+			if (plantSelected) {
+				txtId.setText(selectedPlant.getId());
+				txtName.setText(selectedPlant.getName());
+				txtLocation.setText(selectedPlant.getLocation());
+				txtWateringIntervalDays.setText(Integer.toString(selectedPlant.getWateringIntervalDays()));
+				txtLastWateredDate.setText(selectedPlant.getLastWateredDate().toString());
+			}
+			txtId.setEnabled(!plantSelected);
+			btnAdd.setEnabled(!plantSelected && areFieldsValid());
 			btnDeleteSelected.setEnabled(plantSelected);
 			btnWaterSelected.setEnabled(plantSelected);
 			btnUpdateSelected.setEnabled(plantSelected);
