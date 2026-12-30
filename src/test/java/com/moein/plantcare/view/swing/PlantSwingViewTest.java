@@ -71,7 +71,6 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 				window.textBox("locationTextBox"), window.textBox("wateringIntervalDaysTextBox"),
 				window.textBox("lastWateredDateTextBox") };
 		String[] values = { "1", "test", "kitchen", "7", "2026-12-30" };
-
 		for (int blankIndex = 0; blankIndex < textBoxes.length; blankIndex++) {
 			for (JTextComponentFixture textBox : textBoxes) {
 				textBox.setText("");
@@ -101,4 +100,14 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		updateButton.requireDisabled();
 	}
 
+	@Test
+	@GUITest
+	public void testWhenWateringIntervalDaysIsNotANumberThenAddButtonShouldBeDisabled() {
+		window.textBox("idTextBox").enterText("1");
+		window.textBox("nameTextBox").enterText("test");
+		window.textBox("locationTextBox").enterText("kitchen");
+		window.textBox("wateringIntervalDaysTextBox").enterText("abc");
+		window.textBox("lastWateredDateTextBox").enterText("2026-12-30");
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+	}
 }
