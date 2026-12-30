@@ -209,7 +209,7 @@ public class PlantSwingView extends JFrame implements PlantView {
 		KeyAdapter btnAddEnabler = new KeyAdapter() {
 			@Override
 			public void keyReleased(KeyEvent e) {
-				btnAdd.setEnabled(listPlants.getSelectedIndex() == -1 && areFieldsValid());
+				updateButtonsState();
 			}
 		};
 		txtId.addKeyListener(btnAddEnabler);
@@ -220,20 +220,25 @@ public class PlantSwingView extends JFrame implements PlantView {
 
 		listPlants.addListSelectionListener(e -> {
 			Plant selectedPlant = listPlants.getSelectedValue();
-			boolean plantSelected = selectedPlant != null;
-			if (plantSelected) {
+			if (selectedPlant != null) {
 				txtId.setText(selectedPlant.getId());
 				txtName.setText(selectedPlant.getName());
 				txtLocation.setText(selectedPlant.getLocation());
 				txtWateringIntervalDays.setText(Integer.toString(selectedPlant.getWateringIntervalDays()));
 				txtLastWateredDate.setText(selectedPlant.getLastWateredDate().toString());
 			}
-			txtId.setEnabled(!plantSelected);
-			btnAdd.setEnabled(!plantSelected && areFieldsValid());
-			btnDeleteSelected.setEnabled(plantSelected);
-			btnWaterSelected.setEnabled(plantSelected);
-			btnUpdateSelected.setEnabled(plantSelected);
+			updateButtonsState();
 		});
+	}
+
+	private void updateButtonsState() {
+		boolean plantSelected = listPlants.getSelectedIndex() != -1;
+		boolean fieldsValid = areFieldsValid();
+		txtId.setEnabled(!plantSelected);
+		btnAdd.setEnabled(!plantSelected && fieldsValid);
+		btnDeleteSelected.setEnabled(plantSelected);
+		btnWaterSelected.setEnabled(plantSelected);
+		btnUpdateSelected.setEnabled(plantSelected && fieldsValid);
 	}
 
 	private boolean areFieldsValid() {
