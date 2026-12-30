@@ -229,8 +229,7 @@ public class PlantSwingView extends JFrame implements PlantView {
 
 	private boolean isWateringIntervalDaysValid() {
 		try {
-			Integer.parseInt(txtWateringIntervalDays.getText().trim());
-			return true;
+			return Integer.parseInt(txtWateringIntervalDays.getText().trim()) > 0;
 		} catch (NumberFormatException e) {
 			return false;
 		}
