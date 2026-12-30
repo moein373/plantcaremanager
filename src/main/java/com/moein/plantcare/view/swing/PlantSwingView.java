@@ -218,6 +218,13 @@ public class PlantSwingView extends JFrame implements PlantView {
 		txtLocation.addKeyListener(btnAddEnabler);
 		txtWateringIntervalDays.addKeyListener(btnAddEnabler);
 		txtLastWateredDate.addKeyListener(btnAddEnabler);
+
+		listPlants.addListSelectionListener(e -> {
+			boolean plantSelected = listPlants.getSelectedIndex() != -1;
+			btnDeleteSelected.setEnabled(plantSelected);
+			btnWaterSelected.setEnabled(plantSelected);
+			btnUpdateSelected.setEnabled(plantSelected);
+		});
 	}
 
 	DefaultListModel<Plant> getListPlantsModel() {
@@ -226,27 +233,21 @@ public class PlantSwingView extends JFrame implements PlantView {
 
 	@Override
 	public void showAllPlants(List<Plant> plants) {
-
 	}
 
 	@Override
 	public void showError(String message, Plant plant) {
-
 	}
 
 	@Override
 	public void plantAdded(Plant plant) {
-
 	}
 
 	@Override
 	public void plantRemoved(Plant plant) {
-
 	}
 
 	@Override
 	public void plantUpdated(Plant plant) {
-
 	}
-
 }
