@@ -164,4 +164,26 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.textBox("idTextBox").requireEnabled();
 		window.button(JButtonMatcher.withText("Add")).requireEnabled();
 	}
+
+	@Test
+	@GUITest
+	public void testUpdateButtonShouldBeEnabledOnlyWhenSelectedPlantFieldsAreValid() {
+		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel()
+				.addElement(new Plant("1", "test", "kitchen", 7, LocalDate.of(2026, 12, 30))));
+		window.list("plantList").selectItem(0);
+		JButtonFixture updateButton = window.button(JButtonMatcher.withText("Update Selected"));
+		updateButton.requireEnabled();
+		window.textBox("nameTextBox").selectAll().enterText(" ");
+		updateButton.requireDisabled();
+		window.button(JButtonMatcher.withText("Delete Selected")).requireEnabled();
+		window.button(JButtonMatcher.withText("Water Selected")).requireEnabled();
+		window.textBox("nameTextBox").selectAll().enterText("test");
+		updateButton.requireEnabled();
+		window.textBox("wateringIntervalDaysTextBox").selectAll().enterText("abc");
+		updateButton.requireDisabled();
+		window.textBox("wateringIntervalDaysTextBox").selectAll().enterText("7");
+		updateButton.requireEnabled();
+		window.textBox("lastWateredDateTextBox").selectAll().enterText("abc");
+		updateButton.requireDisabled();
+	}
 }
