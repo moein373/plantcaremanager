@@ -28,7 +28,9 @@ import com.moein.plantcare.model.Plant;
 public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 
 	private FrameFixture window;
+
 	private PlantSwingView plantSwingView;
+
 	private PlantController plantController;
 
 	@Override
@@ -257,6 +259,20 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 
 	@Test
 	@GUITest
+	public void testPlantUpdatedShouldDoNothingWhenPlantIsNotInTheList() {
+		Plant plant1 = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
+		Plant plant2 = new Plant("2", "test2", "balcony", 3, LocalDate.of(2026, 12, 29));
+		Plant updatedPlant = new Plant("3", "updated", "garden", 5, LocalDate.of(2026, 12, 31));
+		GuiActionRunner.execute(() -> plantSwingView.showAllPlants(Arrays.asList(plant1, plant2)));
+		GuiActionRunner.execute(() -> plantSwingView.showError("error message", plant1));
+		GuiActionRunner.execute(() -> plantSwingView.plantUpdated(updatedPlant));
+		String[] listContents = window.list("plantList").contents();
+		assertThat(listContents).containsExactly(plant1.toString(), plant2.toString());
+		window.label("errorMessageLabel").requireText(" ");
+	}
+
+	@Test
+	@GUITest
 	public void testAddButtonShouldDelegateToPlantControllerNewPlant() {
 		window.textBox("idTextBox").enterText("1");
 		window.textBox("nameTextBox").enterText("test");
@@ -300,4 +316,5 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Update Selected")).click();
 		verify(plantController).updatePlant(new Plant("1", "updated", "garden", 5, LocalDate.of(2026, 12, 31)));
 	}
+
 }
