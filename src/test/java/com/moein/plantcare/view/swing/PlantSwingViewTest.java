@@ -209,4 +209,15 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		assertThat(GuiActionRunner.execute(() -> window.label("errorMessageLabel").target().getHeight()))
 				.isGreaterThan(0);
 	}
+
+	@Test
+	@GUITest
+	public void testPlantAddedShouldAddThePlantToTheListAndResetTheErrorLabel() {
+		Plant plant = new Plant("1", "test", "kitchen", 7, LocalDate.of(2026, 12, 30));
+		GuiActionRunner.execute(() -> plantSwingView.showError("error message", plant));
+		GuiActionRunner.execute(() -> plantSwingView.plantAdded(plant));
+		String[] listContents = window.list("plantList").contents();
+		assertThat(listContents).containsExactly(plant.toString());
+		window.label("errorMessageLabel").requireText(" ");
+	}
 }
