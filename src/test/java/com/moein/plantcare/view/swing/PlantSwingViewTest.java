@@ -286,4 +286,18 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Water Selected")).click();
 		verify(plantController).waterPlant(plant);
 	}
+
+	@Test
+	@GUITest
+	public void testUpdateButtonShouldDelegateToPlantControllerUpdatePlant() {
+		Plant plant = new Plant("1", "test", "kitchen", 7, LocalDate.of(2026, 12, 30));
+		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel().addElement(plant));
+		window.list("plantList").selectItem(0);
+		window.textBox("nameTextBox").selectAll().enterText("updated");
+		window.textBox("locationTextBox").selectAll().enterText("garden");
+		window.textBox("wateringIntervalDaysTextBox").selectAll().enterText("5");
+		window.textBox("lastWateredDateTextBox").selectAll().enterText("2026-12-31");
+		window.button(JButtonMatcher.withText("Update Selected")).click();
+		verify(plantController).updatePlant(new Plant("1", "updated", "garden", 5, LocalDate.of(2026, 12, 31)));
+	}
 }
