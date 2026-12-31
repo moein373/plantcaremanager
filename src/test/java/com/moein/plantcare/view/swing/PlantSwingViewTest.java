@@ -1,6 +1,8 @@
 package com.moein.plantcare.view.swing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -19,6 +21,7 @@ import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import com.moein.plantcare.controller.PlantController;
 import com.moein.plantcare.model.Plant;
 
 @RunWith(GUITestRunner.class)
@@ -26,10 +29,13 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 
 	private FrameFixture window;
 	private PlantSwingView plantSwingView;
+	private PlantController plantController;
 
 	@Override
 	protected void onSetUp() {
+		plantController = mock(PlantController.class);
 		plantSwingView = GuiActionRunner.execute(() -> new PlantSwingView());
+		plantSwingView.setPlantController(plantController);
 		window = new FrameFixture(robot(), plantSwingView);
 		window.show();
 	}
@@ -247,5 +253,17 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		String[] listContents = window.list("plantList").contents();
 		assertThat(listContents).containsExactly(updatedPlant.toString(), plant2.toString());
 		window.label("errorMessageLabel").requireText(" ");
+	}
+
+	@Test
+	@GUITest
+	public void testAddButtonShouldDelegateToPlantControllerNewPlant() {
+		window.textBox("idTextBox").enterText("1");
+		window.textBox("nameTextBox").enterText("test");
+		window.textBox("locationTextBox").enterText("kitchen");
+		window.textBox("wateringIntervalDaysTextBox").enterText("7");
+		window.textBox("lastWateredDateTextBox").enterText("2026-12-30");
+		window.button(JButtonMatcher.withText("Add")).click();
+		verify(plantController).newPlant(new Plant("1", "test", "kitchen", 7, LocalDate.of(2026, 12, 30)));
 	}
 }
