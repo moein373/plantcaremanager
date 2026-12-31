@@ -7,8 +7,6 @@ import static org.mockito.Mockito.verify;
 import java.time.LocalDate;
 import java.util.Arrays;
 
-import javax.swing.JButton;
-
 import org.assertj.swing.annotation.GUITest;
 import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.core.matcher.JLabelMatcher;
