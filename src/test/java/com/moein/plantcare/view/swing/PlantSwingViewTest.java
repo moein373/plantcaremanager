@@ -199,4 +199,14 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		String[] listContents = window.list("plantList").contents();
 		assertThat(listContents).containsExactly(plant1.toString(), plant2.toString());
 	}
+
+	@Test
+	@GUITest
+	public void testShowErrorShouldShowTheMessageInTheErrorLabel() {
+		Plant plant = new Plant("1", "test", "kitchen", 7, LocalDate.of(2026, 12, 30));
+		GuiActionRunner.execute(() -> plantSwingView.showError("error message", plant));
+		window.label("errorMessageLabel").requireVisible().requireText("error message: " + plant);
+		assertThat(GuiActionRunner.execute(() -> window.label("errorMessageLabel").target().getHeight()))
+				.isGreaterThan(0);
+	}
 }
