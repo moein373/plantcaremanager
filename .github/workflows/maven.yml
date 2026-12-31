@@ -17,6 +17,6 @@ jobs:
           distribution: 'temurin'
           cache: maven
       - name: Build with Maven
-        run: xvfb-run mvn -B clean verify -Pcoveralls
         env:
           COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_TOKEN }}
+        run: xvfb-run mvn -B clean verify -Pcoveralls,mutation-testing
