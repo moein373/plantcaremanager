@@ -20,6 +20,7 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.border.EmptyBorder;
 
+import com.moein.plantcare.controller.PlantController;
 import com.moein.plantcare.model.Plant;
 import com.moein.plantcare.view.PlantView;
 
@@ -41,6 +42,7 @@ public class PlantSwingView extends JFrame implements PlantView {
 	private JButton btnWaterSelected;
 	private JButton btnUpdateSelected;
 	private JLabel lblErrorMessage;
+	private PlantController plantController;
 
 	public PlantSwingView() {
 		setTitle("Plant View");
@@ -229,6 +231,15 @@ public class PlantSwingView extends JFrame implements PlantView {
 			}
 			updateButtonsState();
 		});
+
+		btnAdd.addActionListener(
+				e -> plantController.newPlant(new Plant(txtId.getText().trim(), txtName.getText().trim(),
+						txtLocation.getText().trim(), Integer.parseInt(txtWateringIntervalDays.getText().trim()),
+						LocalDate.parse(txtLastWateredDate.getText().trim()))));
+	}
+
+	public void setPlantController(PlantController plantController) {
+		this.plantController = plantController;
 	}
 
 	private void updateButtonsState() {
