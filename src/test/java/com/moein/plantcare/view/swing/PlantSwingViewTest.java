@@ -220,4 +220,18 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		assertThat(listContents).containsExactly(plant.toString());
 		window.label("errorMessageLabel").requireText(" ");
 	}
+
+	@Test
+	@GUITest
+	public void testPlantRemovedShouldRemoveThePlantFromTheListAndResetTheErrorLabel() {
+		Plant plant1 = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
+		Plant plant2 = new Plant("2", "test2", "balcony", 3, LocalDate.of(2026, 12, 29));
+		GuiActionRunner.execute(() -> plantSwingView.showAllPlants(Arrays.asList(plant1, plant2)));
+		GuiActionRunner.execute(() -> plantSwingView.showError("error message", plant1));
+		GuiActionRunner.execute(
+				() -> plantSwingView.plantRemoved(new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30))));
+		String[] listContents = window.list("plantList").contents();
+		assertThat(listContents).containsExactly(plant2.toString());
+		window.label("errorMessageLabel").requireText(" ");
+	}
 }
