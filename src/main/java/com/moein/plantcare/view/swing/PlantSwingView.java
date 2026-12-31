@@ -232,18 +232,23 @@ public class PlantSwingView extends JFrame implements PlantView {
 			updateButtonsState();
 		});
 
-		btnAdd.addActionListener(
-				e -> plantController.newPlant(new Plant(txtId.getText().trim(), txtName.getText().trim(),
-						txtLocation.getText().trim(), Integer.parseInt(txtWateringIntervalDays.getText().trim()),
-						LocalDate.parse(txtLastWateredDate.getText().trim()))));
+		btnAdd.addActionListener(e -> plantController.newPlant(plantFromFields()));
 
 		btnDeleteSelected.addActionListener(e -> plantController.deletePlant(listPlants.getSelectedValue()));
 
 		btnWaterSelected.addActionListener(e -> plantController.waterPlant(listPlants.getSelectedValue()));
+
+		btnUpdateSelected.addActionListener(e -> plantController.updatePlant(plantFromFields()));
 	}
 
 	public void setPlantController(PlantController plantController) {
 		this.plantController = plantController;
+	}
+
+	private Plant plantFromFields() {
+		return new Plant(txtId.getText().trim(), txtName.getText().trim(), txtLocation.getText().trim(),
+				Integer.parseInt(txtWateringIntervalDays.getText().trim()),
+				LocalDate.parse(txtLastWateredDate.getText().trim()));
 	}
 
 	private void updateButtonsState() {
