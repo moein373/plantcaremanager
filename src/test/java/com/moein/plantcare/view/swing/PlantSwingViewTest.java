@@ -276,4 +276,14 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
 		verify(plantController).deletePlant(plant);
 	}
+
+	@Test
+	@GUITest
+	public void testWaterButtonShouldDelegateToPlantControllerWaterPlant() {
+		Plant plant = new Plant("1", "test", "kitchen", 7, LocalDate.of(2026, 12, 30));
+		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel().addElement(plant));
+		window.list("plantList").selectItem(0);
+		window.button(JButtonMatcher.withText("Water Selected")).click();
+		verify(plantController).waterPlant(plant);
+	}
 }
