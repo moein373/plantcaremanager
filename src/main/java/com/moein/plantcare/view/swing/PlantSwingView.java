@@ -281,6 +281,8 @@ public class PlantSwingView extends JFrame implements PlantView {
 
 	@Override
 	public void plantAdded(Plant plant) {
+		listPlantsModel.addElement(plant);
+		resetErrorLabel();
 	}
 
 	@Override
@@ -289,5 +291,9 @@ public class PlantSwingView extends JFrame implements PlantView {
 
 	@Override
 	public void plantUpdated(Plant plant) {
+	}
+
+	private void resetErrorLabel() {
+		lblErrorMessage.setText(" ");
 	}
 }
