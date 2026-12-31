@@ -1,6 +1,9 @@
 package com.moein.plantcare.view.swing;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.time.LocalDate;
+import java.util.Arrays;
 
 import javax.swing.JButton;
 
@@ -185,5 +188,15 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		updateButton.requireEnabled();
 		window.textBox("lastWateredDateTextBox").selectAll().enterText("abc");
 		updateButton.requireDisabled();
+	}
+
+	@Test
+	@GUITest
+	public void testShowAllPlantsShouldAddPlantDescriptionsToTheList() {
+		Plant plant1 = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
+		Plant plant2 = new Plant("2", "test2", "balcony", 3, LocalDate.of(2026, 12, 29));
+		GuiActionRunner.execute(() -> plantSwingView.showAllPlants(Arrays.asList(plant1, plant2)));
+		String[] listContents = window.list("plantList").contents();
+		assertThat(listContents).containsExactly(plant1.toString(), plant2.toString());
 	}
 }
