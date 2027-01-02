@@ -233,13 +233,25 @@ public class PlantSwingView extends JFrame implements PlantView {
 			updateButtonsState();
 		});
 
-		btnAdd.addActionListener(e -> plantController.newPlant(plantFromFields()));
+		btnAdd.addActionListener(e -> {
+			Plant plant = plantFromFields();
+			new Thread(() -> plantController.newPlant(plant)).start();
+		});
 
-		btnDeleteSelected.addActionListener(e -> plantController.deletePlant(listPlants.getSelectedValue()));
+		btnDeleteSelected.addActionListener(e -> {
+			Plant plant = listPlants.getSelectedValue();
+			new Thread(() -> plantController.deletePlant(plant)).start();
+		});
 
-		btnWaterSelected.addActionListener(e -> plantController.waterPlant(listPlants.getSelectedValue()));
+		btnWaterSelected.addActionListener(e -> {
+			Plant plant = listPlants.getSelectedValue();
+			new Thread(() -> plantController.waterPlant(plant)).start();
+		});
 
-		btnUpdateSelected.addActionListener(e -> plantController.updatePlant(plantFromFields()));
+		btnUpdateSelected.addActionListener(e -> {
+			Plant plant = plantFromFields();
+			new Thread(() -> plantController.updatePlant(plant)).start();
+		});
 	}
 
 	public void setPlantController(PlantController plantController) {
