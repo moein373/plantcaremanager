@@ -3,6 +3,7 @@ package com.moein.plantcare.view.swing;
 import static com.moein.plantcare.repository.mongo.PlantMongoRepository.PLANT_CARE_DB_NAME;
 import static com.moein.plantcare.repository.mongo.PlantMongoRepository.PLANT_COLLECTION_NAME;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import java.time.LocalDate;
 import java.util.Collections;
@@ -77,8 +78,8 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 		window.textBox("wateringIntervalDaysTextBox").enterText("7");
 		window.textBox("lastWateredDateTextBox").enterText("2026-12-30");
 		window.button(JButtonMatcher.withText("Add")).click();
-		assertThat(plantRepository.findAll())
-				.containsExactly(new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30)));
+		await().untilAsserted(() -> assertThat(plantRepository.findAll())
+				.containsExactly(new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30))));
 	}
 
 	@Test
@@ -86,10 +87,11 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 	public void testDeletePlant() {
 		Plant plant = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
 		plantRepository.save(plant);
-		GuiActionRunner.execute(() -> plantController.allPlants());
+		plantController.allPlants();
+		await().untilAsserted(() -> assertThat(window.list("plantList").contents()).containsExactly(plant.toString()));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
-		assertThat(plantRepository.findAll()).isEmpty();
+		await().untilAsserted(() -> assertThat(plantRepository.findAll()).isEmpty());
 	}
 
 	@Test
@@ -97,10 +99,12 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 	public void testWaterPlant() {
 		Plant plant = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
 		plantRepository.save(plant);
-		GuiActionRunner.execute(() -> plantController.allPlants());
+		plantController.allPlants();
+		await().untilAsserted(() -> assertThat(window.list("plantList").contents()).containsExactly(plant.toString()));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Water Selected")).click();
-		assertThat(plantRepository.findAll()).containsExactly(new Plant("1", "test1", "kitchen", 7, LocalDate.now()));
+		await().untilAsserted(() -> assertThat(plantRepository.findAll())
+				.containsExactly(new Plant("1", "test1", "kitchen", 7, LocalDate.now())));
 	}
 
 	@Test
@@ -108,12 +112,13 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 	public void testUpdatePlant() {
 		Plant plant = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
 		plantRepository.save(plant);
-		GuiActionRunner.execute(() -> plantController.allPlants());
+		plantController.allPlants();
+		await().untilAsserted(() -> assertThat(window.list("plantList").contents()).containsExactly(plant.toString()));
 		window.list("plantList").selectItem(0);
 		window.textBox("nameTextBox").setText("updated");
 		window.button(JButtonMatcher.withText("Update Selected")).click();
-		assertThat(plantRepository.findAll())
-				.containsExactly(new Plant("1", "updated", "kitchen", 7, LocalDate.of(2026, 12, 30)));
+		await().untilAsserted(() -> assertThat(plantRepository.findAll())
+				.containsExactly(new Plant("1", "updated", "kitchen", 7, LocalDate.of(2026, 12, 30))));
 	}
 
 }
