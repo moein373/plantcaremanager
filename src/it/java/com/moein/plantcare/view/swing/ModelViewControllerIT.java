@@ -13,6 +13,7 @@ import org.assertj.swing.edt.GuiActionRunner;
 import org.assertj.swing.fixture.FrameFixture;
 import org.assertj.swing.junit.runner.GUITestRunner;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
+import org.junit.AfterClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -29,15 +30,23 @@ import com.mongodb.client.MongoClients;
 @RunWith(GUITestRunner.class)
 public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 
-	@SuppressWarnings("resource")
 	@ClassRule
-	public static final GenericContainer<?> mongo = new GenericContainer<>("mongo:8.0").withExposedPorts(27017);
+	public static final GenericContainer<?> mongo = new GenericContainer<>("mongo:8.0");
+
+	static {
+		mongo.withExposedPorts(27017);
+	}
 
 	private FrameFixture window;
 	private PlantSwingView plantSwingView;
 	private PlantMongoRepository plantRepository;
 	private PlantController plantController;
 	private MongoClient mongoClient;
+
+	@AfterClass
+	public static void tearDownClass() {
+		mongo.close();
+	}
 
 	@Override
 	protected void onSetUp() {

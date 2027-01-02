@@ -9,6 +9,7 @@ import java.util.Collections;
 
 import org.bson.Document;
 import org.junit.After;
+import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -24,13 +25,21 @@ import com.mongodb.client.MongoDatabase;
 
 public class PlantMongoRepositoryTestcontainersIT {
 
-	@SuppressWarnings("resource")
 	@ClassRule
-	public static final GenericContainer<?> mongo = new GenericContainer<>("mongo:8.0").withExposedPorts(27017);
+	public static final GenericContainer<?> mongo = new GenericContainer<>("mongo:8.0");
+
+	static {
+		mongo.withExposedPorts(27017);
+	}
 
 	private MongoClient client;
 	private PlantMongoRepository plantRepository;
 	private MongoCollection<Document> plantCollection;
+
+	@AfterClass
+	public static void tearDownClass() {
+		mongo.close();
+	}
 
 	@Before
 	public void setup() {
