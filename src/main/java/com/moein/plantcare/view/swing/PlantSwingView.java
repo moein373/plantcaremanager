@@ -18,6 +18,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 import com.moein.plantcare.controller.PlantController;
@@ -291,35 +292,41 @@ public class PlantSwingView extends JFrame implements PlantView {
 
 	@Override
 	public void showAllPlants(List<Plant> plants) {
-		plants.stream().forEach(listPlantsModel::addElement);
+		SwingUtilities.invokeLater(() -> plants.stream().forEach(listPlantsModel::addElement));
 	}
 
 	@Override
 	public void showError(String message, Plant plant) {
-		lblErrorMessage.setText(message + ": " + plant);
+		SwingUtilities.invokeLater(() -> lblErrorMessage.setText(message + ": " + plant));
 	}
 
 	@Override
 	public void plantAdded(Plant plant) {
-		listPlantsModel.addElement(plant);
-		resetErrorLabel();
+		SwingUtilities.invokeLater(() -> {
+			listPlantsModel.addElement(plant);
+			resetErrorLabel();
+		});
 	}
 
 	@Override
 	public void plantRemoved(Plant plant) {
-		listPlantsModel.removeElement(plant);
-		resetErrorLabel();
+		SwingUtilities.invokeLater(() -> {
+			listPlantsModel.removeElement(plant);
+			resetErrorLabel();
+		});
 	}
 
 	@Override
 	public void plantUpdated(Plant plant) {
-		for (int i = 0; i < listPlantsModel.size(); i++) {
-			if (listPlantsModel.getElementAt(i).getId().equals(plant.getId())) {
-				listPlantsModel.setElementAt(plant, i);
-				break;
+		SwingUtilities.invokeLater(() -> {
+			for (int i = 0; i < listPlantsModel.size(); i++) {
+				if (listPlantsModel.getElementAt(i).getId().equals(plant.getId())) {
+					listPlantsModel.setElementAt(plant, i);
+					break;
+				}
 			}
-		}
-		resetErrorLabel();
+			resetErrorLabel();
+		});
 	}
 
 	private void resetErrorLabel() {
