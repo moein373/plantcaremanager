@@ -1,6 +1,7 @@
 package com.moein.plantcare.view.swing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import java.net.InetSocketAddress;
 import java.time.LocalDate;
@@ -75,8 +76,9 @@ public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
 		Plant plant2 = new Plant("2", "test2", "kitchen", 7, LocalDate.of(2026, 12, 30));
 		plantRepository.save(plant1);
 		plantRepository.save(plant2);
-		GuiActionRunner.execute(() -> plantController.allPlants());
-		assertThat(window.list("plantList").contents()).containsExactly(plant1.toString(), plant2.toString());
+		plantController.allPlants();
+		await().untilAsserted(() -> assertThat(window.list("plantList").contents()).containsExactly(plant1.toString(),
+				plant2.toString()));
 	}
 
 	@Test
@@ -85,8 +87,10 @@ public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
 		enterPlantFields("1", "test1", "kitchen", "7", "2026-12-30");
 		window.button(JButtonMatcher.withText("Add")).click();
 		Plant plant = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
-		assertThat(window.list("plantList").contents()).containsExactly(plant.toString());
-		assertThat(plantRepository.findAll()).containsExactly(plant);
+		await().untilAsserted(() -> {
+			assertThat(window.list("plantList").contents()).containsExactly(plant.toString());
+			assertThat(plantRepository.findAll()).containsExactly(plant);
+		});
 	}
 
 	@Test
@@ -94,11 +98,14 @@ public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
 	public void testAddButtonError() {
 		Plant plant = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
 		plantRepository.save(plant);
-		GuiActionRunner.execute(() -> plantController.allPlants());
+		plantController.allPlants();
+		await().untilAsserted(() -> assertThat(window.list("plantList").contents()).containsExactly(plant.toString()));
 		enterPlantFields("1", "test1", "kitchen", "7", "2026-12-30");
 		window.button(JButtonMatcher.withText("Add")).click();
-		window.label("errorMessageLabel").requireText("Already existing plant with id 1: " + plant);
-		assertThat(window.list("plantList").contents()).containsExactly(plant.toString());
+		await().untilAsserted(() -> {
+			window.label("errorMessageLabel").requireText("Already existing plant with id 1: " + plant);
+			assertThat(window.list("plantList").contents()).containsExactly(plant.toString());
+		});
 	}
 
 	@Test
@@ -106,22 +113,28 @@ public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
 	public void testDeleteButtonSuccess() {
 		Plant plant = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
 		plantRepository.save(plant);
-		GuiActionRunner.execute(() -> plantController.allPlants());
+		plantController.allPlants();
+		await().untilAsserted(() -> assertThat(window.list("plantList").contents()).containsExactly(plant.toString()));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
-		assertThat(window.list("plantList").contents()).isEmpty();
-		assertThat(plantRepository.findAll()).isEmpty();
+		await().untilAsserted(() -> {
+			assertThat(window.list("plantList").contents()).isEmpty();
+			assertThat(plantRepository.findAll()).isEmpty();
+		});
 	}
 
 	@Test
 	@GUITest
 	public void testDeleteButtonError() {
 		Plant plant = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
-		GuiActionRunner.execute(() -> plantSwingView.showAllPlants(Collections.singletonList(plant)));
+		plantSwingView.showAllPlants(Collections.singletonList(plant));
+		await().untilAsserted(() -> assertThat(window.list("plantList").contents()).containsExactly(plant.toString()));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
-		window.label("errorMessageLabel").requireText("No existing plant with id 1: " + plant);
-		assertThat(window.list("plantList").contents()).containsExactly(plant.toString());
+		await().untilAsserted(() -> {
+			window.label("errorMessageLabel").requireText("No existing plant with id 1: " + plant);
+			assertThat(window.list("plantList").contents()).containsExactly(plant.toString());
+		});
 	}
 
 	@Test
@@ -129,21 +142,24 @@ public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
 	public void testWaterButtonSuccess() {
 		Plant plant = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
 		plantRepository.save(plant);
-		GuiActionRunner.execute(() -> plantController.allPlants());
+		plantController.allPlants();
+		await().untilAsserted(() -> assertThat(window.list("plantList").contents()).containsExactly(plant.toString()));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Water Selected")).click();
 		Plant wateredPlant = new Plant("1", "test1", "kitchen", 7, LocalDate.now());
-		assertThat(plantRepository.findAll()).containsExactly(wateredPlant);
+		await().untilAsserted(() -> assertThat(plantRepository.findAll()).containsExactly(wateredPlant));
 	}
 
 	@Test
 	@GUITest
 	public void testWaterButtonError() {
 		Plant plant = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
-		GuiActionRunner.execute(() -> plantSwingView.showAllPlants(Collections.singletonList(plant)));
+		plantSwingView.showAllPlants(Collections.singletonList(plant));
+		await().untilAsserted(() -> assertThat(window.list("plantList").contents()).containsExactly(plant.toString()));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Water Selected")).click();
-		window.label("errorMessageLabel").requireText("No existing plant with id 1: " + plant);
+		await().untilAsserted(
+				() -> window.label("errorMessageLabel").requireText("No existing plant with id 1: " + plant));
 	}
 
 	@Test
@@ -151,26 +167,32 @@ public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
 	public void testUpdateButtonSuccess() {
 		Plant plant = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
 		plantRepository.save(plant);
-		GuiActionRunner.execute(() -> plantController.allPlants());
+		plantController.allPlants();
+		await().untilAsserted(() -> assertThat(window.list("plantList").contents()).containsExactly(plant.toString()));
 		window.list("plantList").selectItem(0);
 		window.textBox("nameTextBox").setText("updated");
 		window.button(JButtonMatcher.withText("Update Selected")).click();
 		Plant updatedPlant = new Plant("1", "updated", "kitchen", 7, LocalDate.of(2026, 12, 30));
-		assertThat(window.list("plantList").contents()).containsExactly(updatedPlant.toString());
-		assertThat(plantRepository.findAll()).containsExactly(updatedPlant);
+		await().untilAsserted(() -> {
+			assertThat(window.list("plantList").contents()).containsExactly(updatedPlant.toString());
+			assertThat(plantRepository.findAll()).containsExactly(updatedPlant);
+		});
 	}
 
 	@Test
 	@GUITest
 	public void testUpdateButtonError() {
 		Plant plant = new Plant("1", "test1", "kitchen", 7, LocalDate.of(2026, 12, 30));
-		GuiActionRunner.execute(() -> plantSwingView.showAllPlants(Arrays.asList(plant)));
+		plantSwingView.showAllPlants(Arrays.asList(plant));
+		await().untilAsserted(() -> assertThat(window.list("plantList").contents()).containsExactly(plant.toString()));
 		window.list("plantList").selectItem(0);
 		window.textBox("nameTextBox").setText("updated");
 		window.button(JButtonMatcher.withText("Update Selected")).click();
 		Plant updatedPlant = new Plant("1", "updated", "kitchen", 7, LocalDate.of(2026, 12, 30));
-		window.label("errorMessageLabel").requireText("No existing plant with id 1: " + updatedPlant);
-		assertThat(window.list("plantList").contents()).containsExactly(plant.toString());
+		await().untilAsserted(() -> {
+			window.label("errorMessageLabel").requireText("No existing plant with id 1: " + updatedPlant);
+			assertThat(window.list("plantList").contents()).containsExactly(plant.toString());
+		});
 	}
 
 	private void enterPlantFields(String id, String name, String location, String wateringIntervalDays,

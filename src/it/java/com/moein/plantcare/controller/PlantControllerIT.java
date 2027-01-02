@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.Collections;
 
 import org.junit.After;
+import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -26,14 +27,22 @@ import com.mongodb.client.MongoClients;
 
 public class PlantControllerIT {
 
-	@SuppressWarnings("resource")
 	@ClassRule
-	public static final GenericContainer<?> mongo = new GenericContainer<>("mongo:8.0").withExposedPorts(27017);
+	public static final GenericContainer<?> mongo = new GenericContainer<>("mongo:8.0");
+
+	static {
+		mongo.withExposedPorts(27017);
+	}
 
 	private MongoClient client;
 	private PlantMongoRepository plantRepository;
 	private PlantView plantView;
 	private PlantController plantController;
+
+	@AfterClass
+	public static void tearDownClass() {
+		mongo.close();
+	}
 
 	@Before
 	public void setup() {
